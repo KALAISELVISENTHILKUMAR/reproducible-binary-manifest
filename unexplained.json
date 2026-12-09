@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "component": "fictional-version-banner",
+  "compiler": {
+    "name": "ExampleCC",
+    "version": "12.3.0",
+    "toolchain_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "config": {
+    "flags": [
+      "-O2",
+      "-g0"
+    ],
+    "environment_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "generated": {
+    "include/banner.h": {
+      "generator_version": "1.4.0",
+      "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  },
+  "artifact_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}
