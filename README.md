@@ -1,6 +1,6 @@
 # Reproducible Binary Manifest
 
-A build can produce different bytes after an intended input change or despite apparently identical inputs. This offline provenance gate tells those cases apart. It operates solely on small fictional JSON manifests; unlike a section diff or analyzer crosscheck, it sees only declared build lineage.
+A build can produce different bytes after an intended input change or despite apparently identical inputs. This provenance gate distinguishes those cases using declared build lineage. The batch tool compares manifests; the Linux stream can also verify submitted source bytes against the candidate manifest.
 
 ## Run
 
@@ -32,3 +32,10 @@ AI-assisted portfolio reference with local CLI integration tests and synthetic d
 Keep an approved manifest as `inbox/baseline.json` and its canonical digest in the parent directory as `trusted-baseline.sha256`, managed separately from the inbox by the CI runner. Put a candidate manifest and the candidate's actual trusted source file in the inbox. For this mode `source_sha256` refers to exactly that file (for many files, provide one deterministically generated archive). Start `python3 stream.py --inbox inbox` on Linux, then send `{"manifest":"candidate.json","source":"version.c"}` plus a newline. Real bytes must match the declared source hash; comparison results distinguish approval, explicit change and unexplained drift. The baseline is fixed for the lifetime of the process. The source hash verifies bytes, not compiler/toolchain/build execution. Discuss why accepting the candidate's hash without reading its bytes would miss stale provenance.
 
 Each JSON line receives one flushed reply before EOF. `accepted: true` means a valid request and report, not necessarily a passing decision. Malformed requests return `accepted: false` without killing the process. Only bounded JSON events and flat regular filenames in the trusted Linux inbox are allowed; symlink endpoints are rejected. This local tool is not a funded/deployed service and does not run external tools or access the network. The original batch interface is unchanged.
+
+
+## Hosted checks
+
+[Verified GitHub Actions run #50228598549](https://github.com/KALAISELVISENTHILKUMAR/reproducible-binary-manifest/actions/runs/50228598549) ran the test suite and checked the CLI on pinned repository fixtures. The batch comparison returned `consistent` (0), `review-required` (1), and `unexplained-drift` (1). The live Linux stream verified matching source bytes, rejected a changed source against its old hash, then requested review when the submitted manifest declared the new hash, all before EOF.
+
+The workflow runs on relevant pushes to trusted `main` or by manual dispatch on `main`, with read-only permissions, SHA-pinned checkout, and no persisted checkout credentials. It runs against repository fixtures, not external inputs, and is not an always-on service. No binary is built, opened, or executed; the compared artifact digests are manifest claims, not verified artifact bytes.
