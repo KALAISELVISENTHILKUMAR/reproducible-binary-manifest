@@ -1,0 +1,45 @@
+name: Hosted manifest checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.py'
+      - '*.json'
+      - '*.sha256'
+      - '.github/workflows/manifest-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit and live stream integration
+        run: python3 -m unittest -v
+      - name: Check CI exit codes and structured decisions
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          cases = (
+              ("baseline.json", 0, "consistent"),
+              ("review-required.json", 1, "review-required"),
+              ("unexplained.json", 1, "unexplained-drift"),
+          )
+          for candidate, status, decision in cases:
+              run = subprocess.run(
+                  [sys.executable, "audit.py", "compare", "baseline.json", candidate,
+                   "--pin", "demo-pin.sha256"],
+                  text=True, capture_output=True, timeout=10,
+              )
+              if run.returncode != status or json.loads(run.stdout)["status"] != decision:
+                  raise SystemExit(f"Unexpected gate response for {candidate}: {run}")
+              print(f"{candidate}: {decision} (exit {status})")
+          PY
